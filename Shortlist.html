@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datathon 2k25 - Round 1 Shortlist</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Tone.js for sound (no external URLs needed) -->
+    <script src="https://unpkg.com/tone@14.8.49/build/Tone.js"></script>
+    <!-- Custom Tailwind Configuration for theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'datathon-dark': '#0a0d17', // Deeper dark blue
+                        'datathon-accent': '#06b6d4', // Cyan-500 for a futuristic look
+                        'datathon-secondary': '#1e293b', // Slate-800
+                        'datathon-highlight': '#facc15', // Amber-400
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    keyframes: {
+                        'shine': {
+                            '0%, 100%': { 'box-shadow': '0 0 5px rgba(6, 182, 212, 0.5)' },
+                            '50%': { 'box-shadow': '0 0 20px rgba(6, 182, 212, 1)' },
+                        },
+                        'fade-in': {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        'pulse-glow': {
+                            '0%, 100%': { filter: 'drop-shadow(0 0 1px #06b6d4)' },
+                            '50%': { filter: 'drop-shadow(0 0 6px #06b6d4)' }
+                        }
+                    },
+                    animation: {
+                        'shine-pulse': 'shine 2s ease-in-out infinite',
+                        'fade-in-slow': 'fade-in 1s ease-out forwards',
+                        'pulse-glow-slow': 'pulse-glow 3s ease-in-out infinite'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0a0d17;
+            background-image: radial-gradient(#1e293b 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Base class for transitions */
+        .page-view {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            width: 100%; /* Ensure full width when visible */
+            min-height: 100vh; /* Optional: ensures minimum height */
+        }
+
+        .result-card {
+            transition: transform 0.3s, box-shadow 0.3s, background-color 0.3s;
+            animation: fade-in 0.8s ease-out forwards;
+            opacity: 0; /* Start hidden for animation */
+        }
+        .result-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(6, 182, 212, 0.4);
+            background-color: #24344d; /* Slightly lighter on hover */
+        }
+
+        .animated-text {
+            animation: pulse-glow-slow;
+        }
+
+        /* Specific animation delay for cards */
+        .result-card:nth-child(1) { animation-delay: 0.1s; }
+        .result-card:nth-child(2) { animation-delay: 0.2s; }
+        .result-card:nth-child(3) { animation-delay: 0.3s; }
+        .result-card:nth-child(4) { animation-delay: 0.4s; }
+        .result-card:nth-child(5) { animation-delay: 0.5s; }
+        /* Add more as needed or use JS for dynamic delay */
+
+    </style>
+</head>
+<body class="font-sans min-h-screen text-white p-4 sm:p-8">
+
+    <!-- Global Music Button (Always visible) -->
+    <button id="music-toggle" class="fixed top-4 right-4 z-50 p-3 rounded-full bg-datathon-accent text-datathon-dark shadow-lg hover:bg-cyan-400 transition" onclick="toggleMusic()">
+        <!-- Pause Icon (Default) -->
+        <svg id="music-icon" class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 00-2 0v8a1 1 0 102 0V6z" clip-rule="evenodd"></path></svg>
+    </button>
+    <div id="music-start-prompt" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center transition-opacity duration-500">
+        <button onclick="startExperience(this)" class="bg-datathon-accent text-datathon-dark px-8 py-4 text-xl font-bold rounded-xl shadow-2xl hover:bg-cyan-400 transition transform hover:scale-105 animate-pulse-slow">
+            <svg class="w-6 h-6 inline mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+            Start Experience & Music
+        </button>
+    </div>
+
+
+    <!-- ============================================== -->
+    <!-- VIEW 1: Main Announcement/Result Summary Page -->
+    <!-- ============================================== -->
+    <div id="summary-view" class="page-view animate-fade-in-slow">
+        <!-- Header Section -->
+        <header class="text-center mb-12">
+            <h1 class="text-7xl sm:text-8xl font-extrabold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-datathon-accent to-white mb-4 leading-none">
+                Datathon 2k25
+            </h1>
+            <p class="text-3xl font-light text-datathon-highlight/80 uppercase tracking-widest animated-text">
+                Round 1: Mission Accomplished
+            </p>
+            <h2 class="text-4xl sm:text-5xl font-bold text-gray-200 mt-4 max-w-4xl mx-auto border-t-2 border-b-2 border-datathon-accent/50 py-4">
+                <span class="text-datathon-accent">46 Teams</span> Proceed to the Round 2 !
+            </h2>
+        </header>
+
+        <!-- Success Message & Instructions -->
+        <section class="max-w-4xl mx-auto bg-datathon-secondary/70 backdrop-blur-sm p-8 rounded-2xl shadow-2xl mb-12 border-l-8 border-datathon-accent animate-shine-pulse">
+            <div class="flex items-start space-x-4">
+                <svg class="w-10 h-10 text-datathon-highlight flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div class="flex-grow">
+                    <p class="text-2xl font-bold text-datathon-accent mb-2">
+                        🎉 CONGRATULATIONS! 🎉
+                    </p>
+                    <p class="text-lg text-white">
+                        Your data insights have earned you a spot in the final challenge!
+                    </p>
+                </div>
+            </div>
+            <p class="mt-6 text-gray-300 border-t border-gray-600 pt-4 text-sm sm:text-base">
+                The final challenge details, schedule, and submission guidelines will be dispatched to the **Team Leader's registered email** within 24 hours. Prepare for the ultimate data showdown!
+            </p>
+            <div class="text-center mt-8">
+                <button onclick="changeView('detail-view')" class="bg-datathon-highlight text-datathon-dark px-6 py-3 font-extrabold rounded-lg shadow-xl hover:bg-amber-300 transition transform hover:scale-105 flex items-center justify-center mx-auto">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    View Shortlisted Team List
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- VIEW 2: Detailed Shortlist Page -->
+    <!-- ============================================== -->
+    <!-- Added 'hidden' class and removed 'absolute inset-0' to take it out of document flow initially -->
+    <div id="detail-view" class="page-view opacity-0 pointer-events-none p-4 sm:p-8 transform translate-y-4 hidden">
+        <header class="text-center mb-8">
+            <h2 class="text-5xl font-extrabold text-datathon-accent mb-2">
+                The Round 1 
+            </h2>
+            <p class="text-xl text-gray-400">
+                Shortlisted Teams for Datathon 2k25
+            </p>
+        </header>
+
+        <div class="text-center mb-6">
+            <button onclick="changeView('summary-view')" class="text-datathon-accent hover:text-cyan-400 transition flex items-center justify-center mx-auto text-sm mb-4">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Back to Announcement Summary
+            </button>
+        </div>
+
+        <main class="max-w-6xl mx-auto">
+            <div id="team-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Data Cards will be injected here by JavaScript -->
+            </div>
+        </main>
+
+        <footer class="mt-16 text-center text-gray-500 text-sm">
+            <p>&copy; Datathon 2k25. Success is in the data.</p>
+        </footer>
+    </div>
+
+
+    <!-- JavaScript for Data Injection, View Control, and Music -->
+    <script>
+        // Extracted data from the Datathon_Shortlist.pdf
+        const shortlistedTeams = [
+            { team: "The Fallen Angel", leader: "Harsh Yadav" },
+            { team: "Semicolon", leader: "Ashish Kumar" },
+            { team: "Data Researcher", leader: "CHUKKA VINAY" },
+            { team: "Maratha Minds", leader: "laxman Gaidhankar" },
+            { team: "Rakesh 's Team", leader: "Rakesh Kumar Dey" },
+            { team: "Data Managers", leader: "Ujjwal Singh" },
+            { team: "Sozo", leader: "Yash Shashikant Dharme" },
+            { team: "Code Strom", leader: "Neharika Sharma" },
+            { team: "Diamond Blender", leader: "Ayush Kumar Ojha" },
+            { team: "Vitrtu Gyaan", leader: "Abhishek Kumar" },
+            { team: "Infinite Hacker", leader: "Sharyana MR" },
+            { team: "The Average", leader: "Atharva Patil" },
+            { team: "Kiwi", leader: "Tabish Ali Ansari" },
+            { team: "Code dex", leader: "Bhuvana P" },
+            { team: "Tries", leader: "Shudhakar Payasi" },
+            { team: "Avengecoders", leader: "Yug Khandelwal" },
+            { team: "Enchant", leader: "Sneha Kumari" },
+            { team: "Circuit Breaker", leader: "Aditiya Singh" },
+            { team: "Yukti", leader: "Smita Bhoine" },
+            { team: "Tech Tornado", leader: "Mohd Hassan Khan" },
+            { team: "CornBalls404", leader: "Royston Soans" },
+            { team: "Enovative Boys", leader: "Om Khade" },
+            { team: "The Neural Net-worth", leader: "Amaan Suheab" },
+            { team: "LoneGenesis", leader: "SujithKumar R" },
+            { team: "Dev Deities", leader: "Ayush Jha" },
+            { team: "Cyberguards", leader: "Mary Selsiaa" },
+            { team: "CodeWarriors", leader: "Mohmd Yaseen khan" },
+            { team: "Data Driver", leader: "Anusha Vyas" },
+            { team: "Aether Mind", leader: "Aryan Tripathi" },
+            { team: "solo Strive", leader: "Apoorva Bhandarkar" },
+            { team: "Swift Switch", leader: "Jaidev Rout" },
+            { team: "Vision", leader: "Vinod Gadden" },
+            { team: "Vvit", leader: "Kola Sailaja" },
+            { team: "Avestrio", leader: "Akarashak Mishra" },
+            { team: "Null Terminator", leader: "Shyed Shah" },
+            { team: "One Vision", leader: "Anshumala Vijay Pandit" },
+            { team: "Ctrl+X+Coder", leader: "Tanya Garg" },
+            { team: "Code Spark", leader: "Tanmay Mahesh Warkhede" },
+            { team: "The champs of Chandni Chowk", leader: "Sekh Yasmin Sabir" },
+            { team: "Acheivers", leader: "Mashetty Rishika" },
+            { team: "Phenoix PССОЕ", leader: "Kunal Umeshrao Biradar" },
+            { team: "EmpoweNet", leader: "Aayushi Johri" },
+            { team: "Reyzen Rebels", leader: "Amballa Sneha" },
+            { team: "InfoTechVMD", leader: "Vino K" },
+            { team: "Guns and Roses", leader: "Moparthi Nikhil Hema Santosh" },
+            { team: "Dev Coders", leader: "Vishal Kumar Shau" }
+        ];
+
+        // --- Music and Sound Control (UPDATED FOR HACKATHON THEME) ---
+
+        // 1. Instruments
+        const kick = new Tone.MembraneSynth({
+            octaves: 3,
+            pitchDecay: 0.01,
+        }).toDestination();
+
+        const bass = new Tone.MonoSynth({
+            oscillator: { type: "square" },
+            envelope: { attack: 0.005, decay: 0.2, sustain: 0.05, release: 0.4 },
+            filterEnvelope: { octaves: 2, attack: 0.005, decay: 0.1, sustain: 0.5, release: 0.8 },
+        }).toDestination();
+
+        const lead = new Tone.Synth({
+            oscillator: { type: "triangle" },
+            envelope: { attack: 0.01, decay: 0.4, sustain: 0.1, release: 0.8 },
+        }).toDestination();
+        
+        // 2. Rhythmic Loops
+        const kickLoop = new Tone.Loop(time => {
+            // Straight kick on every beat
+            kick.triggerAttackRelease("C1", "8n", time, 1);
+        }, "4n");
+        
+        const bassNotes = ["C2", null, "G2", "A#1"]; // Simple C minor progression
+        const bassLoop = new Tone.Loop(time => {
+            // Rotates the bass notes array for the progression
+            const note = bassNotes.shift();
+            if (note) {
+                bass.triggerAttackRelease(note, "4n", time, 0.7);
+            }
+            bassNotes.push(note); // Puts the note back at the end
+        }, "4n");
+
+        // 3. Arpeggiated Lead Sequence (2-measure loop)
+        const arpSequence = [
+            // Measure 1
+            { time: "0:0:0", note: "C4" }, { time: "0:0:2", note: "E4" }, { time: "0:0:4", note: "G4" }, { time: "0:0:6", note: "E4" },
+            { time: "0:1:0", note: "A4" }, { time: "0:1:2", note: "G4" }, { time: "0:1:4", note: "F4" }, { time: "0:1:6", note: "E4" },
+            
+            // Measure 2 (variation)
+            { time: "0:2:0", note: "G3" }, { time: "0:2:2", note: "B3" }, { time: "0:2:4", note: "D4" }, { time: "0:2:6", note: "C4" },
+            { time: "0:3:0", note: "A#3" }, { time: "0:3:2", note: "G3" }, { time: "0:3:4", note: "F3" }, { time: "0:3:6", note: "G3" },
+        ];
+        
+        const arpPart = new Tone.Part((time, note) => {
+            lead.triggerAttackRelease(note, "16n", time, 0.5);
+        }, arpSequence);
+        arpPart.loop = true;
+        arpPart.loopEnd = "2m"; // 2 measures long
+        
+        let isPlaying = false;
+
+        function startExperience(button) {
+            // Hide the prompt and initialize Tone.js (must be done after user interaction)
+            document.getElementById('music-start-prompt').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('music-start-prompt').style.display = 'none';
+            }, 500);
+            
+            // Start the Tone context and music loops
+            Tone.start().then(() => {
+                // Start all three components of the hackathon theme
+                kickLoop.start(0);
+                bassLoop.start(0);
+                arpPart.start(0);
+                
+                Tone.Transport.start();
+                isPlaying = true;
+                updateMusicIcon();
+            }).catch(e => console.error("Tone.js failed to start:", e));
+
+            // Small sound effect for click
+            const clickSynth = new Tone.Synth().toDestination();
+            clickSynth.triggerAttackRelease("C5", "16n");
+        }
+
+        function toggleMusic() {
+            if (isPlaying) {
+                Tone.Transport.stop();
+                isPlaying = false;
+            } else {
+                Tone.Transport.start();
+                isPlaying = true;
+            }
+            updateMusicIcon();
+        }
+
+        function updateMusicIcon() {
+            const iconContainer = document.getElementById('music-icon');
+            if (isPlaying) {
+                // Pause icon
+                iconContainer.innerHTML = '<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 00-2 0v8a1 1 0 102 0V6z" clip-rule="evenodd"></path>';
+            } else {
+                // Play icon
+                iconContainer.innerHTML = '<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path>';
+            }
+        }
+
+        // --- View Control (FIXED LOGIC) ---
+        function changeView(targetViewId) {
+            const summaryView = document.getElementById('summary-view');
+            const detailView = document.getElementById('detail-view');
+            const isSummary = targetViewId === 'summary-view';
+            
+            // We use setTimeout to hide the old view completely AFTER its fade-out transition is finished (500ms)
+
+            if (isSummary) {
+                // Transition to Summary View
+                
+                // 1. Prepare Summary view to be visible (remove hidden)
+                summaryView.classList.remove('hidden');
+                
+                // 2. Start transition out for Detail view
+                detailView.style.opacity = '0';
+                detailView.style.transform = 'translateY(10px)';
+                detailView.classList.add('pointer-events-none');
+                
+                // 3. Start transition in for Summary view (must wait a beat for detail view to start fading)
+                setTimeout(() => {
+                    summaryView.style.opacity = '1';
+                    summaryView.style.transform = 'translateY(0)';
+                    summaryView.classList.remove('pointer-events-none');
+                    window.scrollTo(0, 0); 
+                }, 50);
+
+                // 4. Hide Detail view completely after fade out
+                setTimeout(() => {
+                    detailView.classList.add('hidden');
+                }, 550); // Hides after transition finishes
+                
+            } else {
+                // Transition to Detail View
+                
+                // 1. Prepare Detail view to be visible (remove hidden)
+                detailView.classList.remove('hidden');
+                
+                // 2. Start transition out for Summary view
+                summaryView.style.opacity = '0';
+                summaryView.style.transform = 'translateY(10px)';
+                summaryView.classList.add('pointer-events-none');
+                
+                // 3. Start transition in for Detail view
+                setTimeout(() => {
+                    detailView.style.opacity = '1';
+                    detailView.style.transform = 'translateY(0)';
+                    detailView.classList.remove('pointer-events-none');
+                    window.scrollTo(0, 0); // Scroll to top when switching to detail view
+                }, 50);
+
+                // 4. Hide Summary view completely after fade out
+                setTimeout(() => {
+                    summaryView.classList.add('hidden');
+                }, 550); // Hides after transition finishes
+            }
+        }
+        // --- End of View Control Fix ---
+
+
+        // --- Data Rendering ---
+        function renderTeams() {
+            const container = document.getElementById('team-list');
+            let html = '';
+
+            shortlistedTeams.forEach((item, index) => {
+                // Determine a background/border color based on index for variety
+                const accentClass = (index % 5 === 0) ? 'border-amber-400' :
+                                    (index % 5 === 1) ? 'border-fuchsia-400' :
+                                    (index % 5 === 2) ? 'border-emerald-400' :
+                                    (index % 5 === 3) ? 'border-cyan-400' :
+                                    'border-datathon-accent'; // Default blue
+
+                // Dynamic animation delay for staggered entrance effect
+                const delay = (index * 0.05).toFixed(2);
+
+                html += `
+                    <div class="result-card bg-datathon-secondary p-5 rounded-xl shadow-2xl border-l-4 ${accentClass} flex flex-col justify-between" style="animation-delay: ${delay}s;">
+                        <div>
+                            <span class="text-xs font-medium text-gray-400 mb-1 block">Team ${index + 1}</span>
+                            <h4 class="text-xl font-bold text-white mb-3">
+                                <span class="text-datathon-accent font-mono tracking-wider">#</span>${item.team}
+                            </h4>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-gray-700">
+                            <p class="text-sm text-gray-400">Leader:</p>
+                            <p class="text-lg font-semibold text-datathon-highlight">${item.leader}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Run the rendering function when the window loads
+        window.onload = function() {
+            renderTeams();
+            // Ensure the detail view is completely hidden initially
+            document.getElementById('detail-view').classList.add('hidden');
+            
+            // Ensure the main summary view is visible initially
+            document.getElementById('summary-view').style.opacity = '1';
+            document.getElementById('summary-view').style.transform = 'translateY(0)';
+        };
+    </script>
+
+</body>
+</html>
